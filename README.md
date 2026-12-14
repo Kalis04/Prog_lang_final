@@ -18,7 +18,10 @@ Course Codespace (Core configuration), or any Linux/macOS machine with:
 
 - Python 3.8+ (standard library only)
 - SWI-Prolog 9 (`swipl`)
-- SQLite 3.44 or newer (`sqlite3`): needed for `group_concat(... ORDER BY ...)` and `.import --csv`
+- SQLite 3.32 or newer (`sqlite3`), for `.import --csv`
+
+In a Codespace on this repository, `.devcontainer/devcontainer.json` installs SWI-Prolog and SQLite automatically. In an existing Codespace, run:
+`sudo apt-get update && sudo apt-get install -y swi-prolog-nox sqlite3`
 
 Check with: `python3 --version && swipl --version && sqlite3 --version`
 
@@ -83,7 +86,6 @@ To reproduce: `bash run_all.sh`, or one solution at a time, e.g.
 ## Known limitations
 
 - Input validation is not implemented. As the specification allows, the data is assumed to be valid (no cycles, valid IDs).
-- The SQL solution needs SQLite 3.44+ for ordered `group_concat`.
 
 ## Declaration of AI assistance
 

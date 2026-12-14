@@ -49,15 +49,16 @@ WITH RECURSIVE ancestor(course_id, required_course_id) AS (
 SELECT course_id, required_course_id FROM ancestor;
 
 -- ---------- Reports ----------
--- group_concat(x, '|' ORDER BY x) joins the IDs in sorted order (SQLite 3.44+).
+-- group_concat joins the IDs with '|'; the inner SELECT ... ORDER BY puts them in sorted order first.
 
 -- Report B (T3)
 CREATE VIEW eligibility_report AS
 SELECT st.student_id, st.course_id, st.status,
        CASE WHEN st.status = 'ineligible'
-            THEN (SELECT group_concat(m.required_course_id, '|' ORDER BY m.required_course_id)
-                  FROM missing m
-                  WHERE m.student_id = st.student_id AND m.course_id = st.course_id)
+            THEN (SELECT group_concat(required_course_id, '|')
+                  FROM (SELECT m.required_course_id FROM missing m
+                        WHERE m.student_id = st.student_id AND m.course_id = st.course_id
+                        ORDER BY m.required_course_id))
             ELSE ''
        END AS missing_prerequisites
 FROM status st
@@ -66,11 +67,14 @@ ORDER BY st.student_id, st.course_id;
 -- Report A (T1, T2, T5)
 CREATE VIEW student_report AS
 SELECT s.student_id,
-       COALESCE((SELECT group_concat(d.course_id, '|' ORDER BY d.course_id)
-                 FROM passed d WHERE d.student_id = s.student_id), '') AS completed_courses,
-       COALESCE((SELECT group_concat(st.course_id, '|' ORDER BY st.course_id)
-                 FROM status st
-                 WHERE st.student_id = s.student_id AND st.status = 'eligible'), '') AS eligible_courses,
+       COALESCE((SELECT group_concat(course_id, '|')
+                 FROM (SELECT d.course_id FROM passed d
+                       WHERE d.student_id = s.student_id
+                       ORDER BY d.course_id)), '') AS completed_courses,
+       COALESCE((SELECT group_concat(course_id, '|')
+                 FROM (SELECT st.course_id FROM status st
+                       WHERE st.student_id = s.student_id AND st.status = 'eligible'
+                       ORDER BY st.course_id)), '') AS eligible_courses,
        (SELECT COUNT(*) FROM status st
         WHERE st.student_id = s.student_id AND st.status = 'eligible') AS eligible_count
 FROM students s
@@ -79,9 +83,13 @@ ORDER BY s.student_id;
 -- Report C (T4)
 CREATE VIEW prerequisite_report AS
 SELECT c.course_id,
-       COALESCE((SELECT group_concat(p.required_course_id, '|' ORDER BY p.required_course_id)
-                 FROM prerequisites p WHERE p.course_id = c.course_id), '') AS direct_prerequisites,
-       COALESCE((SELECT group_concat(a.required_course_id, '|' ORDER BY a.required_course_id)
-                 FROM all_prerequisites a WHERE a.course_id = c.course_id), '') AS all_prerequisites
+       COALESCE((SELECT group_concat(required_course_id, '|')
+                 FROM (SELECT p.required_course_id FROM prerequisites p
+                       WHERE p.course_id = c.course_id
+                       ORDER BY p.required_course_id)), '') AS direct_prerequisites,
+       COALESCE((SELECT group_concat(required_course_id, '|')
+                 FROM (SELECT a.required_course_id FROM all_prerequisites a
+                       WHERE a.course_id = c.course_id
+                       ORDER BY a.required_course_id)), '') AS all_prerequisites
 FROM courses c
 ORDER BY c.course_id;

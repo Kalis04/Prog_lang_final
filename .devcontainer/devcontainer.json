@@ -1,0 +1,5 @@
+{
+  "name": "BS0030 final exam",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y swi-prolog-nox sqlite3"
+}
