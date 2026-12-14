@@ -1,0 +1,30 @@
+=== Python (imperative) - example
+Wrote 3 reports to results/python/example
+PASS student_report.csv: 4 rows
+PASS eligibility.csv: 32 rows
+PASS prerequisite_report.csv: 8 rows
+=== Prolog (logic) - example
+Wrote 3 reports to results/prolog/example
+PASS student_report.csv: 4 rows
+PASS eligibility.csv: 32 rows
+PASS prerequisite_report.csv: 8 rows
+=== SQL (relational) - example
+Wrote 3 reports to results/sql/example
+PASS student_report.csv: 4 rows
+PASS eligibility.csv: 32 rows
+PASS prerequisite_report.csv: 8 rows
+=== Python (imperative) - test
+Wrote 3 reports to results/python/test
+PASS student_report.csv: 5 rows
+PASS eligibility.csv: 45 rows
+PASS prerequisite_report.csv: 9 rows
+=== Prolog (logic) - test
+Wrote 3 reports to results/prolog/test
+PASS student_report.csv: 5 rows
+PASS eligibility.csv: 45 rows
+PASS prerequisite_report.csv: 9 rows
+=== SQL (relational) - test
+Wrote 3 reports to results/sql/test
+PASS student_report.csv: 5 rows
+PASS eligibility.csv: 45 rows
+PASS prerequisite_report.csv: 9 rows
